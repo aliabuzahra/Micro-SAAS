@@ -13,6 +13,7 @@ class Match(Base):
     __tablename__ = "matches"
     
     id = Column(Integer, primary_key=True, index=True)
+    tenant_id = Column(Integer, ForeignKey("tenants.id"), nullable=False, index=True)
     creator_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     venue_id = Column(Integer, ForeignKey("venues.id"), nullable=True)
     city = Column(String, nullable=False)
@@ -23,6 +24,7 @@ class Match(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     
     # Relationships
+    tenant = relationship("Tenant", back_populates="matches")
     creator = relationship("User", back_populates="created_matches", foreign_keys=[creator_id])
     venue = relationship("Venue", back_populates="matches")
     players = relationship("MatchPlayer", back_populates="match", cascade="all, delete-orphan")

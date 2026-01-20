@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.security import decode_access_token
 from app.models.user import User
+from app.models.tenant import Tenant
 
 security = HTTPBearer()
 
@@ -11,6 +12,12 @@ async def get_current_user(
     credentials: HTTPAuthorizationCredentials = Depends(security),
     db: Session = Depends(get_db)
 ) -> User:
+    """
+    Get current authenticated user from JWT token.
+    
+    Returns:
+        User object with tenant_id
+    """
     token = credentials.credentials
     payload = decode_access_token(token)
     
@@ -38,4 +45,26 @@ async def get_current_user(
         )
     
     return user
+
+
+async def get_current_tenant(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+) -> Tenant:
+    """
+    Get tenant from current authenticated user.
+    
+    CRITICAL: Always use this to get tenant context.
+    Never trust client-provided tenant_id.
+    
+    Returns:
+        Tenant object
+    """
+    tenant = db.query(Tenant).filter(Tenant.id == current_user.tenant_id).first()
+    if tenant is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Tenant not found"
+        )
+    return tenant
 

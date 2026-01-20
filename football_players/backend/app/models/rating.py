@@ -7,6 +7,7 @@ class Rating(Base):
     __tablename__ = "ratings"
     
     id = Column(Integer, primary_key=True, index=True)
+    tenant_id = Column(Integer, ForeignKey("tenants.id"), nullable=False, index=True)
     match_id = Column(Integer, ForeignKey("matches.id"), nullable=False)
     from_user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     to_user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
@@ -18,6 +19,7 @@ class Rating(Base):
     )
     
     # Relationships
+    tenant = relationship("Tenant", back_populates="ratings")
     match = relationship("Match", back_populates="ratings")
     from_user = relationship("User", back_populates="ratings_given", foreign_keys=[from_user_id])
     to_user = relationship("User", back_populates="ratings_received", foreign_keys=[to_user_id])

@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.api.v1.dependencies import get_current_user
 from app.models.user import User
+from app.services.user_service import UserService
 from app.schemas.user import UserResponse
 
 router = APIRouter()
@@ -11,6 +12,7 @@ router = APIRouter()
 async def get_current_user_profile(
     current_user: User = Depends(get_current_user)
 ):
+    """Get current user profile."""
     return UserResponse(
         id=current_user.id,
         name=current_user.name,
@@ -26,7 +28,9 @@ async def get_user_profile(
     user_id: int,
     db: Session = Depends(get_db)
 ):
-    user = db.query(User).filter(User.id == user_id).first()
+    """Get user profile by ID."""
+    service = UserService(db)
+    user = service.get_user_by_id(user_id)
     if not user:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
