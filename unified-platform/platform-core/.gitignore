@@ -1,0 +1,56 @@
+## .NET Core
+bin/
+obj/
+*.user
+*.suo
+*.cache
+*.dll
+*.exe
+*.pdb
+*.dll.config
+
+## Visual Studio
+.vs/
+.vscode/
+*.userprefs
+
+## Rider
+.idea/
+
+## Database
+*.db
+*.db-shm
+*.db-wal
+
+## Logs
+logs/
+*.log
+
+## Environment
+.env
+.env.local
+appsettings.Development.json
+
+## Build results
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Bb]in/
+[Oo]bj/
+
+## NuGet
+packages/
+*.nupkg
+*.snupkg
+
+## Test results
+TestResults/
+[Tt]est[Rr]esult*/
+*.trx
+*.coverage
+*.coveragexml
+
+## Migrations (keep structure, ignore generated files)
+Migrations/*.Designer.cs
+Migrations/*.cs.bak
