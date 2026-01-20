@@ -1,0 +1,78 @@
+[run]
+# Source paths to measure coverage
+source = app
+
+# Include these paths
+include = 
+    app/api/**
+    app/core/**
+    app/models/**
+    app/schemas/**
+    app/main.py
+
+# Omit patterns (exclude from coverage)
+omit = 
+    */__init__.py
+    */migrations/*
+    */alembic/*
+    */tests/*
+    */test_*.py
+    */__pycache__/*
+    */venv/*
+    */env/*
+    */seed_data.py
+    */setup_db.py
+    */run.py
+
+# Enable branch coverage
+branch = True
+
+# Data file location
+data_file = .coverage
+
+[report]
+# Exclude lines from coverage report
+exclude_lines =
+    # Have to re-enable the standard pragma
+    pragma: no cover
+    
+    # Don't complain about missing debug-only code
+    def __repr__
+    if self.debug
+    
+    # Don't complain if tests don't hit defensive assertion code
+    raise AssertionError
+    raise NotImplementedError
+    
+    # Don't complain if non-runnable code isn't run
+    if __name__ == .__main__.:
+    
+    # Don't complain about abstract methods
+    @(abc\.)?abstractmethod
+    
+    # Don't complain about type hints
+    : \.\.\.
+    : \.\.\.
+    
+    # Don't complain about TYPE_CHECKING blocks
+    if TYPE_CHECKING:
+
+# Show missing lines in report
+show_missing = True
+
+# Precision for coverage percentage
+precision = 2
+
+# Skip empty files
+skip_empty = True
+
+# Minimum coverage threshold (enforced via pytest --cov-fail-under)
+# This is set in pytest.ini
+
+[html]
+# HTML report directory
+directory = htmlcov
+
+# Title for HTML report
+title = Football Players Micro SaaS - Coverage Report
+

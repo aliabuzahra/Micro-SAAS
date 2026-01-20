@@ -1,0 +1,16 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: queue-saas-metrics
+  labels:
+    app: queue-saas
+spec:
+  selector:
+    matchLabels:
+      app: queue-saas
+  endpoints:
+  - port: http
+    path: /metrics
+    interval: 15s
+    scrapeTimeout: 10s
+

@@ -1,0 +1,16 @@
+from sqlalchemy import Column, Integer, String, Boolean, JSON
+from sqlalchemy.orm import relationship
+from app.core.database import Base
+
+class Venue(Base):
+    __tablename__ = "venues"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String, nullable=False)
+    city = Column(String, nullable=False)
+    location = Column(JSON, nullable=False)  # {"lat": float, "lng": float}
+    is_active = Column(Boolean, default=True)
+    
+    # Relationships
+    matches = relationship("Match", back_populates="venue")
+
