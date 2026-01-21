@@ -17,17 +17,19 @@ class VenueService:
     def __init__(self, db: Session):
         self.db = db
     
-    def create_venue(self, venue_data: VenueCreate) -> Venue:
+    def create_venue(self, venue_data: VenueCreate, tenant_id: int) -> Venue:
         """
         Create a new venue.
         
         Args:
             venue_data: Venue creation data
+            tenant_id: Tenant ID (CRITICAL: from authenticated context)
         
         Returns:
             Created Venue object
         """
         venue = Venue(
+            tenant_id=tenant_id,  # CRITICAL: Set tenant_id
             name=venue_data.name,
             city=venue_data.city,
             location=json.dumps({
@@ -43,24 +45,29 @@ class VenueService:
         
         return venue
     
-    def get_venue_by_id(self, venue_id: int) -> Optional[Venue]:
+    def get_venue_by_id(self, venue_id: int, tenant_id: int) -> Optional[Venue]:
         """
         Get venue by ID.
         
         Args:
             venue_id: Venue ID
+            tenant_id: Tenant ID (CRITICAL: from authenticated context)
         
         Returns:
             Venue object if found, None otherwise
         """
-        return self.db.query(Venue).filter(Venue.id == venue_id).first()
+        return self.db.query(Venue).filter(
+            Venue.id == venue_id,
+            Venue.tenant_id == tenant_id  # CRITICAL: Filter by tenant
+        ).first()
     
-    def get_venue_stats(self, venue_id: int) -> VenueStats:
+    def get_venue_stats(self, venue_id: int, tenant_id: int) -> VenueStats:
         """
         Get venue statistics.
         
         Args:
             venue_id: Venue ID
+            tenant_id: Tenant ID (CRITICAL: from authenticated context)
         
         Returns:
             VenueStats object
@@ -68,22 +75,31 @@ class VenueService:
         Raises:
             ValueError: If venue not found
         """
-        venue = self.get_venue_by_id(venue_id)
+        venue = self.get_venue_by_id(venue_id, tenant_id)
         if not venue:
             raise ValueError("Venue not found")
         
         # Total matches
-        total_matches = self.db.query(Match).filter(Match.venue_id == venue_id).count()
+        total_matches = self.db.query(Match).filter(
+            Match.venue_id == venue_id,
+            Match.tenant_id == tenant_id  # CRITICAL: Filter by tenant
+        ).count()
         
         # Total unique players
         total_players = self.db.query(
             func.count(func.distinct(MatchPlayer.user_id))
         ).join(
             Match, MatchPlayer.match_id == Match.id
-        ).filter(Match.venue_id == venue_id).scalar() or 0
+        ).filter(
+            Match.venue_id == venue_id,
+            Match.tenant_id == tenant_id  # CRITICAL: Filter by tenant
+        ).scalar() or 0
         
         # Peak times (by hour)
-        matches = self.db.query(Match).filter(Match.venue_id == venue_id).all()
+        matches = self.db.query(Match).filter(
+            Match.venue_id == venue_id,
+            Match.tenant_id == tenant_id  # CRITICAL: Filter by tenant
+        ).all()
         hour_counts = {}
         for match in matches:
             hour = match.date_time.hour
