@@ -281,7 +281,8 @@ class TestRatingCreation:
         
         # Check user2's avg_rating
         user2_updated = await async_client.get(
-            f"/api/v1/users/{user2_id}"
+            f"/api/v1/users/{user2_id}",
+            headers={"Authorization": f"Bearer {user1_token}"}
         )
         assert user2_updated.json()["avg_rating"] == 5.0
         
@@ -313,7 +314,8 @@ class TestRatingCreation:
                 
                 # Check avg_rating is (5+4)/2 = 4.5
                 user2_final = await async_client.get(
-                    f"/api/v1/users/{user2_id}"
+                    f"/api/v1/users/{user2_id}",
+                    headers={"Authorization": f"Bearer {user1_token}"}
                 )
                 assert user2_final.json()["avg_rating"] == 4.5
 
@@ -407,7 +409,10 @@ class TestRatingValidation:
         )
         
         # Get user2's ratings
-        response = await async_client.get(f"/api/v1/ratings/users/{user2_id}")
+        response = await async_client.get(
+            f"/api/v1/ratings/users/{user2_id}",
+            headers={"Authorization": f"Bearer {user1_token}"}
+        )
         
         assert response.status_code == 200
         ratings = response.json()

@@ -42,7 +42,10 @@ class TestMatchEdgeCases:
         match_with_venue = create_response.json()
         
         # Get match
-        response = await async_client.get(f"/api/v1/matches/{match_with_venue['id']}")
+        response = await async_client.get(
+            f"/api/v1/matches/{match_with_venue['id']}",
+            headers=auth_headers
+        )
         
         assert response.status_code == 200
         data = response.json()
@@ -53,6 +56,7 @@ class TestMatchEdgeCases:
     async def test_match_list_with_empty_city_filter(
         self,
         async_client: AsyncClient,
+        auth_headers: dict,
         created_match: dict
     ):
         """
@@ -61,7 +65,11 @@ class TestMatchEdgeCases:
         Act: GET /matches?city=
         Assert: All matches returned
         """
-        response = await async_client.get("/api/v1/matches", params={"city": ""})
+        response = await async_client.get(
+            "/api/v1/matches",
+            params={"city": ""},
+            headers=auth_headers
+        )
         
         assert response.status_code == 200
         data = response.json()
@@ -136,7 +144,8 @@ class TestVenueEdgeCases:
     async def test_venue_stats_with_no_matches(
         self,
         async_client: AsyncClient,
-        created_venue: dict
+        created_venue: dict,
+        auth_headers: dict
     ):
         """
         ✅ Test venue stats with zero matches
@@ -144,7 +153,10 @@ class TestVenueEdgeCases:
         Act: GET /venues/{id}/stats
         Assert: Stats with zero values
         """
-        response = await async_client.get(f"/api/v1/venues/{created_venue['id']}/stats")
+        response = await async_client.get(
+            f"/api/v1/venues/{created_venue['id']}/stats",
+            headers=auth_headers
+        )
         
         assert response.status_code == 200
         stats = response.json()
@@ -210,7 +222,10 @@ class TestUserEdgeCases:
         user_id = me_response.json()["id"]
         
         # Get user profile
-        response = await async_client.get(f"/api/v1/users/{user_id}")
+        response = await async_client.get(
+            f"/api/v1/users/{user_id}",
+            headers=auth_headers
+        )
         
         assert response.status_code == 200
         data = response.json()
