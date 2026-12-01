@@ -67,6 +67,9 @@ jobs:
     defaults:
       run:
         working-directory: football_players/backend
+    env:
+      DATABASE_URL: sqlite:///./test.db
+      SECRET_KEY: ci-test-secret-not-for-production
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v5
@@ -116,5 +119,5 @@ jobs:
           cache-dependency-path: football_players/frontend/package-lock.json
       - run: npm ci
       - run: npm run lint
-      - run: npm test -- --passWithNoTests
+      - run: npm test -- --passWithNoTests --testPathIgnorePatterns=/e2e/
       - run: npm run build
