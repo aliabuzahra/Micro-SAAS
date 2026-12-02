@@ -1,0 +1,139 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+
+# Cancel superseded runs on the same branch / PR
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Least privilege for the GITHUB_TOKEN
+permissions:
+  contents: read
+
+# PRs and branch pushes run the build check only.
+# Tests, lint and other checks run only on pushes to main/master (and manual runs from them).
+env:
+  FULL_CI: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') }}
+
+jobs:
+  players-api-dotnet:
+    name: Football players API (.NET)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+      - uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', '**/Directory.*.props', '**/packages.lock.json') }}
+          restore-keys: nuget-${{ runner.os }}-
+      - name: Restore
+        run: dotnet restore football_players/backend-dotnet/FootballPlayers.Api.csproj
+      - name: Build
+        run: dotnet build football_players/backend-dotnet/FootballPlayers.Api.csproj --no-restore --configuration Release
+
+  platform-core:
+    name: Unified platform core (.NET)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+      - uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', '**/Directory.*.props', '**/packages.lock.json') }}
+          restore-keys: nuget-${{ runner.os }}-
+      - name: Restore
+        run: dotnet restore unified-platform/platform-core/PlatformCore.csproj
+      - name: Build
+        run: dotnet build unified-platform/platform-core/PlatformCore.csproj --no-restore --configuration Release
+
+  players-api-python:
+    name: Football players API (Python)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: football_players/backend
+    env:
+      DATABASE_URL: sqlite:///./test.db
+      SECRET_KEY: ci-test-secret-not-for-production
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            football_players/backend/requirements*.txt
+            football_players/backend/pyproject.toml
+      - run: python -m pip install --upgrade pip
+      - run: pip install -r requirements.txt
+      - name: Build check (byte-compile)
+        run: python -m compileall -q .
+      - name: pytest (main & master only)
+        if: env.FULL_CI == 'true'
+        run: pytest
+
+  queues:
+    name: Queues service (Python)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: queues
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            queues/requirements*.txt
+            queues/pyproject.toml
+      - run: python -m pip install --upgrade pip
+      - run: pip install -r requirements.txt
+      - name: Build check (byte-compile)
+        run: python -m compileall -q .
+      - name: pytest tests (main & master only)
+        if: env.FULL_CI == 'true'
+        run: pytest tests
+
+  players-frontend:
+    name: Football players frontend (Next.js)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: football_players/frontend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: football_players/frontend/package-lock.json
+      - run: npm ci
+      - name: npm run lint (main & master only)
+        if: env.FULL_CI == 'true'
+        run: npm run lint
+      - name: npm test (main & master only)
+        if: env.FULL_CI == 'true'
+        run: npm test -- --passWithNoTests --testPathIgnorePatterns=/e2e/
+      - run: npm run build
