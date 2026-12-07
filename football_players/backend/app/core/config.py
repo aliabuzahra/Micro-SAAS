@@ -15,6 +15,9 @@ class Settings(BaseSettings):
     
     # CORS
     FRONTEND_URL: str = "http://localhost:3000"
+
+    # Multi-tenancy
+    DEFAULT_TENANT_NAME: str = "default"
     
     class Config:
         env_file = ".env"

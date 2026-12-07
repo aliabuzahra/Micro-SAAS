@@ -25,7 +25,8 @@ class TestSQLInjection:
         sql_payload = "'; DROP TABLE users; --"
         response = await async_client.get(
             "/api/v1/matches",
-            params={"city": sql_payload}
+            params={"city": sql_payload},
+            headers=auth_headers
         )
         
         # Should not crash, should return 200 with empty or filtered results
@@ -65,7 +66,10 @@ class TestInvalidIDs:
         Act: GET /matches/{invalid_id}
         Assert: 404, not found
         """
-        response = await async_client.get("/api/v1/matches/99999")
+        response = await async_client.get(
+            "/api/v1/matches/99999",
+            headers=auth_headers
+        )
         
         assert response.status_code == 404
         assert "not found" in response.json()["detail"].lower()
@@ -73,7 +77,8 @@ class TestInvalidIDs:
     @pytest.mark.asyncio
     async def test_invalid_user_id_returns_404(
         self,
-        async_client: AsyncClient
+        async_client: AsyncClient,
+        auth_headers: dict
     ):
         """
         ❌ Invalid user_id returns 404
@@ -81,7 +86,10 @@ class TestInvalidIDs:
         Act: GET /users/{invalid_id}
         Assert: 404, not found
         """
-        response = await async_client.get("/api/v1/users/99999")
+        response = await async_client.get(
+            "/api/v1/users/99999",
+            headers=auth_headers
+        )
         
         assert response.status_code == 404
         assert "not found" in response.json()["detail"].lower()
@@ -89,7 +97,8 @@ class TestInvalidIDs:
     @pytest.mark.asyncio
     async def test_invalid_venue_id_returns_404(
         self,
-        async_client: AsyncClient
+        async_client: AsyncClient,
+        auth_headers: dict
     ):
         """
         ❌ Invalid venue_id returns 404
@@ -97,7 +106,10 @@ class TestInvalidIDs:
         Act: GET /venues/{invalid_id}
         Assert: 404, not found
         """
-        response = await async_client.get("/api/v1/venues/99999")
+        response = await async_client.get(
+            "/api/v1/venues/99999",
+            headers=auth_headers
+        )
         
         assert response.status_code == 404
         assert "not found" in response.json()["detail"].lower()

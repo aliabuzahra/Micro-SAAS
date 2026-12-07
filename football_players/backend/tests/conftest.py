@@ -188,10 +188,15 @@ def test_venue_data():
 @pytest.fixture
 async def created_venue(
     async_client: AsyncClient,
+    auth_headers: dict,
     test_venue_data: dict
 ) -> dict:
     """Create a venue and return venue data"""
-    response = await async_client.post("/api/v1/venues", json=test_venue_data)
+    response = await async_client.post(
+        "/api/v1/venues",
+        json=test_venue_data,
+        headers=auth_headers
+    )
     assert response.status_code == 201
     return response.json()
 

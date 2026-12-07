@@ -117,6 +117,7 @@ class TestMatchListing:
     async def test_list_matches_success(
         self,
         async_client: AsyncClient,
+        auth_headers: dict,
         created_match: dict
     ):
         """
@@ -125,7 +126,10 @@ class TestMatchListing:
         Act: GET /matches
         Assert: 200, list of matches returned
         """
-        response = await async_client.get("/api/v1/matches")
+        response = await async_client.get(
+            "/api/v1/matches",
+            headers=auth_headers
+        )
         
         assert response.status_code == 200
         data = response.json()
@@ -136,6 +140,7 @@ class TestMatchListing:
     async def test_list_matches_with_city_filter(
         self,
         async_client: AsyncClient,
+        auth_headers: dict,
         created_match: dict
     ):
         """
@@ -146,7 +151,8 @@ class TestMatchListing:
         """
         response = await async_client.get(
             "/api/v1/matches",
-            params={"city": "Test City"}
+            params={"city": "Test City"},
+            headers=auth_headers
         )
         
         assert response.status_code == 200
@@ -157,6 +163,7 @@ class TestMatchListing:
     async def test_get_match_by_id_success(
         self,
         async_client: AsyncClient,
+        auth_headers: dict,
         created_match: dict
     ):
         """
@@ -165,7 +172,10 @@ class TestMatchListing:
         Act: GET /matches/{id}
         Assert: 200, match details returned
         """
-        response = await async_client.get(f"/api/v1/matches/{created_match['id']}")
+        response = await async_client.get(
+            f"/api/v1/matches/{created_match['id']}",
+            headers=auth_headers
+        )
         
         assert response.status_code == 200
         data = response.json()

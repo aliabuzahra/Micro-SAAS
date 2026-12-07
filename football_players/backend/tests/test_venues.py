@@ -13,6 +13,7 @@ class TestVenueCreation:
     async def test_create_venue_success(
         self,
         async_client: AsyncClient,
+        auth_headers: dict,
         test_venue_data: dict
     ):
         """
@@ -23,7 +24,8 @@ class TestVenueCreation:
         """
         response = await async_client.post(
             "/api/v1/venues",
-            json=test_venue_data
+            json=test_venue_data,
+            headers=auth_headers
         )
         
         assert response.status_code == 201
@@ -38,6 +40,7 @@ class TestVenueCreation:
     async def test_get_venue_by_id_success(
         self,
         async_client: AsyncClient,
+        auth_headers: dict,
         created_venue: dict
     ):
         """
@@ -46,7 +49,10 @@ class TestVenueCreation:
         Act: GET /venues/{id}
         Assert: 200, venue data returned
         """
-        response = await async_client.get(f"/api/v1/venues/{created_venue['id']}")
+        response = await async_client.get(
+            f"/api/v1/venues/{created_venue['id']}",
+            headers=auth_headers
+        )
         
         assert response.status_code == 200
         data = response.json()
@@ -146,7 +152,8 @@ class TestVenueStats:
         
         # Get venue stats
         response = await async_client.get(
-            f"/api/v1/venues/{created_venue['id']}/stats"
+            f"/api/v1/venues/{created_venue['id']}/stats",
+            headers=auth_headers
         )
         
         assert response.status_code == 200
@@ -160,7 +167,8 @@ class TestVenueStats:
     @pytest.mark.asyncio
     async def test_venue_stats_for_nonexistent_venue_fails(
         self,
-        async_client: AsyncClient
+        async_client: AsyncClient,
+        auth_headers: dict
     ):
         """
         ❌ Get stats for nonexistent venue fails
@@ -168,7 +176,10 @@ class TestVenueStats:
         Act: GET /venues/{id}/stats
         Assert: 404, venue not found
         """
-        response = await async_client.get("/api/v1/venues/99999/stats")
+        response = await async_client.get(
+            "/api/v1/venues/99999/stats",
+            headers=auth_headers
+        )
         
         assert response.status_code == 404
         assert "venue" in response.json()["detail"].lower()
