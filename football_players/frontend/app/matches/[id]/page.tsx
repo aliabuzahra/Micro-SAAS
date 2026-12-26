@@ -106,12 +106,12 @@ export default function MatchDetailPage() {
     }
   }
 
+  const isJoined = match && user && match.players.some((p) => p.user_id === user.id)
   const canRate = match && match.status === 'COMPLETED' && isJoined && user
   const playersToRate = match && user
     ? match.players.filter((p) => p.user_id !== user.id)
     : []
 
-  const isJoined = match && user && match.players.some((p) => p.user_id === user.id)
   const isCreator = match && user && match.creator_id === user.id
   const canJoin = match && match.status === 'OPEN' && !isJoined && user
   const canComplete = match && isCreator && match.status !== 'COMPLETED'
