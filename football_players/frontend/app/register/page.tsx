@@ -64,6 +64,7 @@ export default function RegisterPage() {
                   Name
                 </label>
                 <input
+                  id="name"
                   {...register('name', { required: 'Name is required' })}
                   type="text"
                   className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
@@ -78,6 +79,7 @@ export default function RegisterPage() {
                   Email
                 </label>
                 <input
+                  id="email"
                   {...register('email', { required: 'Email is required' })}
                   type="email"
                   className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
@@ -92,6 +94,7 @@ export default function RegisterPage() {
                   Password
                 </label>
                 <input
+                  id="password"
                   {...register('password', { required: 'Password is required', minLength: 6 })}
                   type="password"
                   className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
@@ -106,6 +109,7 @@ export default function RegisterPage() {
                   City
                 </label>
                 <input
+                  id="city"
                   {...register('city', { required: 'City is required' })}
                   type="text"
                   className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
@@ -120,6 +124,7 @@ export default function RegisterPage() {
                   OTP
                 </label>
                 <input
+                  id="otp"
                   {...register('otp', { required: 'OTP is required' })}
                   type="text"
                   className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm"

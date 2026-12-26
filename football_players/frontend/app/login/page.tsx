@@ -62,6 +62,7 @@ export default function LoginPage() {
                   Email address
                 </label>
                 <input
+                  id="email"
                   {...register('email', { required: 'Email is required' })}
                   type="email"
                   className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-t-md focus:outline-none focus:ring-primary-500 focus:border-primary-500 focus:z-10 sm:text-sm"
@@ -76,6 +77,7 @@ export default function LoginPage() {
                   Password
                 </label>
                 <input
+                  id="password"
                   {...register('password', { required: 'Password is required' })}
                   type="password"
                   className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-primary-500 focus:border-primary-500 focus:z-10 sm:text-sm"
@@ -90,6 +92,7 @@ export default function LoginPage() {
                   OTP
                 </label>
                 <input
+                  id="otp"
                   {...register('otp', { required: 'OTP is required' })}
                   type="text"
                   className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-b-md focus:outline-none focus:ring-primary-500 focus:border-primary-500 focus:z-10 sm:text-sm"
