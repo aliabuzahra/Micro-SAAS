@@ -20,7 +20,7 @@
     "react-dom": "^18.2.0",
     "axios": "^1.22.0",
     "react-hook-form": "^7.92.0",
-    "date-fns": "^2.30.0",
+    "date-fns": "^4.4.0",
     "js-cookie": "^3.0.8"
   },
   "devDependencies": {
