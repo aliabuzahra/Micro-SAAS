@@ -24,7 +24,7 @@ async def create_match(
         return service.to_response(match, current_tenant.id)
     except ValueError as e:
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
+            status_code=status.HTTP_404_NOT_FOUND if "not found" in str(e).lower() else status.HTTP_400_BAD_REQUEST,
             detail=str(e)
         )
 
@@ -70,7 +70,7 @@ async def join_match(
         return service.to_response(match, current_tenant.id)
     except ValueError as e:
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
+            status_code=status.HTTP_404_NOT_FOUND if "not found" in str(e).lower() else status.HTTP_400_BAD_REQUEST,
             detail=str(e)
         )
 
@@ -87,7 +87,13 @@ async def complete_match(
         match = service.complete_match(match_id, current_user.id, current_tenant.id)
         return service.to_response(match, current_tenant.id)
     except ValueError as e:
-        status_code = status.HTTP_403_FORBIDDEN if "creator" in str(e).lower() else status.HTTP_400_BAD_REQUEST
+        message = str(e).lower()
+        if "not found" in message:
+            status_code = status.HTTP_404_NOT_FOUND
+        elif "creator" in message:
+            status_code = status.HTTP_403_FORBIDDEN
+        else:
+            status_code = status.HTTP_400_BAD_REQUEST
         raise HTTPException(
             status_code=status_code,
             detail=str(e)

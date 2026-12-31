@@ -1,7 +1,9 @@
+from typing import List
 from fastapi import FastAPI, Depends, HTTPException, status, Request
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 from prometheus_client import generate_latest, CONTENT_TYPE_LATEST
 from starlette.responses import Response
@@ -101,14 +103,14 @@ async def readiness_check():
         redis_client = get_redis()
         redis_client.ping()
     except Exception:
-        return {"status": "not_ready", "reason": "redis_unavailable"}, 503
+        return JSONResponse({"status": "not_ready", "reason": "redis_unavailable"}, status_code=503)
     
     # Check database connection
     try:
         with engine.connect() as conn:
-            conn.execute("SELECT 1")
+            conn.execute(text("SELECT 1"))
     except Exception:
-        return {"status": "not_ready", "reason": "database_unavailable"}, 503
+        return JSONResponse({"status": "not_ready", "reason": "database_unavailable"}, status_code=503)
     
     return {"status": "ready"}
 
@@ -169,7 +171,7 @@ async def join_queue(
         return QueueJoinResponse(**result)
     except ValueError as e:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
+            status_code=status.HTTP_404_NOT_FOUND if str(e) == "Queue not found" else status.HTTP_400_BAD_REQUEST,
             detail=str(e)
         )
     except Exception as e:

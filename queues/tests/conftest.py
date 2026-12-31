@@ -150,3 +150,9 @@ def queue_with_ttl(db, tenant):
     db.refresh(queue)
     return queue
 
+
+
+@pytest.fixture(scope="function")
+def db_session(db):
+    """Alias used by the Stripe tests"""
+    return db
